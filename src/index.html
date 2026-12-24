@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#07131f">
+<title>鲸听 · 水下声音实验室</title><link rel="icon" href="data:,"><!--style--></head>
+<body>
+<header id="top" class="row">
+  <div class="row brand"><svg viewBox="0 0 50 44" width="44" height="39" fill="none" aria-hidden="true">
+  <path d="M25 32C21 17 9 23 2 6c11 4 17-2 23 11C32 4 37 10 48 6c-5 15-18 12-23 26Z" fill="currentColor"/>
+  <path d="M5 30c5-5 11-3 16 1s12 6 22-2M13 37c9-2 14 9 26 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <strong>鲸听</strong><span>水下声音实验室</span></div>
+  <div class="grow"></div>
+  <button class="nav" id="quiz"><i data-icon="Headphones"></i>盲听挑战</button>
+  <button class="nav" id="notes"><i data-icon="Bookmark"></i>听记 <b id="noteCount">0</b></button>
+  <button class="icon" id="help" title="使用指南与来源" aria-label="使用指南与来源"><i data-icon="CircleHelp" data-size="20"></i></button>
+  <button class="btn primary" aria-label="导入录音" id="upload" title="导入本地录音"><i data-icon="Upload" data-size="16"></i><span>导入录音</span></button>
+  <input type="file" id="file" accept=".mp3,.wav,.ogg,.flac,.m4a,audio/*" hidden>
+</header>
+<div class="shell">
+<aside id="library">
+  <div class="libTop"><div class="row"><h2 class="grow">声音档案</h2><small id="libCount"></small><button class="icon mob" id="hideLib" aria-label="收起"><i data-icon="X"></i></button></div>
+  <label class="search row"><i data-icon="Search" data-size="16"></i><input type="search" id="search" placeholder="搜索声音或地点" aria-label="搜索声音或地点"></label>
+  <div id="cats" class="row"></div></div>
+  <div class="list" id="list"></div>
+  <footer class="row"><i data-icon="AudioLines" data-size="16"></i><span>离线声库</span><span class="grow"></span><span>NPS · NOAA PMEL</span></footer>
+</aside>
+<main id="studio">
+  <button id="openLib" class="mob btn"><i data-icon="Library"></i> 打开声音档案 <i data-icon="ChevronDown"></i></button>
+  <section class="hero">
+    <div class="art" id="photo"></div><div class="fade"></div>
+    <div class="intro">
+     <div class="row meta"><span id="category"></span><span id="latin"></span></div>
+     <h1 id="title"></h1>
+     <div class="row byline"><i data-icon="MapPin" data-size="14"></i><span id="site"></span><span class="mid"></span><span id="credit"></span><button class="icon" id="provenance" aria-label="录音来源" title="录音来源"><i data-icon="Info" data-size="15"></i></button></div>
+     <p id="intro"></p>
+    </div>
+    <button class="icon" id="fav" title="收藏" aria-label="收藏"><i data-icon="Heart" data-size="19"></i></button>
+    <button id="cue" title="跳到建议试听位置"><i data-icon="Volume2" data-size="16"></i> <span id="cueText"></span></button>
+  </section>
+  <section class="player">
+    <header class="row chartTop"><h2>声谱图</h2>
+     <button class="minfo" id="what" title="怎么看声谱图" aria-label="怎么看声谱图"><i data-icon="CircleHelp" data-size="15"></i></button>
+     <div class="row legend"><small>弱</small><div></div><small>强</small></div><div class="grow"></div>
+     <span class="axisLabel">频率上限</span>
+     <select id="band" aria-label="频率上限"></select>
+     <button class="tool" title="导出当前声谱图 PNG" aria-label="导出当前声谱图 PNG" id="snapshot"><i data-icon="Camera" data-size="17"></i></button>
+     <button class="tool" title="放大选段" aria-label="放大选段" id="zoom"><i data-icon="ZoomIn"></i></button>
+     <button class="tool" title="查看整段" aria-label="查看整段" id="full"><i data-icon="Maximize" data-size="16"></i></button>
+    </header>
+    <div id="plot"><div id="yaxis"></div><div id="graph" tabindex="0" role="group" aria-label="声谱图。点按跳转，左右拖动选择片段。I 和 O 设置选段起止。">
+      <canvas id="spectrum"></canvas>
+      <div id="region" hidden></div><div id="head"></div><div id="hover" hidden></div><div id="hoverInfo" hidden></div><div id="pinlayer"></div>
+      <div id="loading" role="status">正在读取录音…</div>
+    </div><div id="timeaxis"></div></div>
+    <div class="rail"><div id="wave"></div><div id="waveView" hidden></div></div>
+    <div class="row playback">
+      <div class="row transport">
+       <button class="icon" id="prev" title="上一段" aria-label="上一段"><i data-icon="SkipBack" data-size="19"></i></button>
+       <button class="icon play" id="play" title="播放 / 暂停（空格）" aria-label="播放"></button>
+       <button class="icon" id="next" title="下一段" aria-label="下一段"><i data-icon="SkipForward" data-size="19"></i></button>
+      </div>
+      <span id="clock" class="num"><b id="now">00:00.0</b> <span>/</span> <span id="dur">00:00.0</span></span>
+      <div class="grow"></div>
+      <button id="loop" class="icon" title="循环播放选段或全部（L）" aria-label="循环播放" aria-pressed="false"><i data-icon="Repeat"></i></button>
+      <select id="rate" aria-label="播放速度（随速度变调）" title="改变播放速度和音调"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1.0×</option><option value="1.5">1.5×</option><option value="2">2.0×</option><option value="4">4.0×</option></select>
+      <div class="row volume"><button id="mute" class="icon" title="静音" aria-label="静音"><i data-icon="Volume2"></i></button><input id="volume" type="range" aria-label="音量" min="0" max="1" step=".01" value=".65"></div>
+    </div>
+  </section>
+  <section id="actions" class="row">
+    <div class="row grow desc" id="status"><i data-icon="MousePointer2"></i><span id="selText">在声谱图上拖动，选择一段声音</span><button id="clear" class="icon" hidden title="清除选段" aria-label="清除选段"><i data-icon="X" data-size="16"></i></button></div>
+    <button class="btn" id="mark"><i data-icon="BookmarkPlus" data-size="16"></i>写听记</button>
+    <button class="btn" id="save"><i data-icon="Scissors" data-size="16"></i><span id="saveText">导出音频</span></button>
+  </section>
+  <div class="row hints"><small id="audioSpec"></small><small id="peak"></small><span class="grow"></span><small><kbd>空格</kbd> 播放　 <kbd>←</kbd> <kbd>→</kbd> 跳转　 <kbd>I</kbd> <kbd>O</kbd> 设起止</small></div>
+</main>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div id="dragOverlay" hidden>松开鼠标，用鲸听打开这段录音</div>
+<dialog id="sheet" aria-labelledby="dialogTitle"><header class="row"><h2 id="dialogTitle"></h2><button class="icon" id="closeDialog" title="关闭" aria-label="关闭"><i data-icon="X"></i></button></header><div id="dialogBody"></div></dialog>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+<!--bundle--></body></html>
